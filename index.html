@@ -1,0 +1,245 @@
+<!--
+GlowSafe - Single-file GitHub Pages website
+Instructions:
+1. Save this file as `index.html`.
+2. Put your product image in the same folder and name it `product.jpg` (or update the <img> src below to the correct filename).
+3. Create a new GitHub repository, add/commit this file (and the product image), push to GitHub.
+4. In the repo Settings -> Pages, set source to the main branch (root) to publish. Your site will be available at https://<your-username>.github.io/<repo-name>/
+
+This page shows the product image, opens a product panel with price and customization options (glow color, diameter, embroidery text). Theme: glowing green + black. Title across the top: "GlowSafe".
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GlowSafe — Glow-in-the-dark Arm Cuff</title>
+  <style>
+    :root{
+      --bg:#000;
+      --neon:#1aff1a; /* glowing green */
+      --panel:#07120a;
+      --muted:#9aa69a;
+      --accent:#00ff66;
+      --glass: rgba(255,255,255,0.03);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(ellipse at 20% 10%, rgba(0,255,102,0.04), transparent 10%), linear-gradient(180deg,#020202 0%, #060606 100%);
+      color: #e6f7e6;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      text-align:center;
+      padding:32px 20px 12px;
+      position:relative;
+    }
+    .title{
+      display:inline-block;
+      padding:8px 28px;
+      font-size:40px;
+      font-weight:700;
+      letter-spacing:2px;
+      color:var(--neon);
+      text-shadow: 0 0 8px rgba(0,255,102,0.35), 0 0 24px rgba(0,255,102,0.15);
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1));
+      box-shadow: 0 6px 30px rgba(0,255,102,0.06), inset 0 -2px 8px rgba(0,0,0,0.4);
+    }
+    main{
+      display:flex;
+      gap:28px;
+      align-items:flex-start;
+      justify-content:center;
+      padding:36px;
+      flex-wrap:wrap;
+    }
+    .card{
+      width:360px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(0,255,102,0.06);
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 18px rgba(0,255,102,0.02) inset;
+    }
+    .product-image{
+      width:100%;
+      height:320px;
+      display:block;
+      object-fit:cover;
+      border-radius:10px;
+      cursor:pointer;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0,255,102,0.06) inset;
+      border: 1px solid rgba(0,255,102,0.03);
+    }
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+    .panel{
+      width:420px;
+      background:linear-gradient(180deg, rgba(2,10,2,0.85), rgba(4,18,6,0.95));
+      padding:20px;border-radius:14px;border:1px solid rgba(0,255,102,0.06);
+    }
+    h2{margin:6px 0 10px;font-size:20px;color:var(--neon)}
+    .price{
+      font-size:18px;font-weight:700;color:var(--accent);text-shadow:0 0 8px rgba(0,255,102,0.2);
+    }
+    .option-group{margin:12px 0}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    select,input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    .radio-row{display:flex;gap:8px}
+    .chip{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;background:transparent}
+    .chip.selected{box-shadow: 0 6px 20px rgba(0,255,102,0.06);border-color:var(--neon);}
+    .cta{display:inline-block;padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,var(--neon),#00ff88);color:#001200;font-weight:700;border:none;cursor:pointer;margin-top:12px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:60}
+    .modal{width:90%;max-width:900px;background:#060b06;border-radius:12px;padding:18px;border:1px solid rgba(0,255,102,0.06);box-shadow:0 20px 60px rgba(0,0,0,0.8);}
+    .modal-grid{display:flex;gap:18px;flex-wrap:wrap}
+    .prod-preview{flex:1 1 380px}
+    .prod-details{flex:1 1 360px}
+    .preview-arm{width:100%;height:360px;border-radius:10px;background:linear-gradient(90deg,#0b0f0b,#050704);display:flex;align-items:center;justify-content:center;position:relative}
+    .cuff{
+      width:260px;height:120px;border-radius:1000px;display:block;position:relative;box-shadow:0 0 40px rgba(0,255,102,0.06) inset;
+    }
+    .glow-pink{box-shadow:0 0 30px rgba(255,102,204,0.28),0 0 80px rgba(255,102,204,0.12);border:6px solid rgba(255,102,204,0.15)}
+    .glow-orange{box-shadow:0 0 30px rgba(255,153,51,0.28),0 0 80px rgba(255,153,51,0.12);border:6px solid rgba(255,153,51,0.15)}
+    .glow-yellow{box-shadow:0 0 30px rgba(255,255,102,0.28),0 0 80px rgba(255,255,102,0.12);border:6px solid rgba(255,255,102,0.12)}
+    .glow-green{box-shadow:0 0 30px rgba(0,255,102,0.28),0 0 80px rgba(0,255,102,0.12);border:6px solid rgba(0,255,102,0.12)}
+    .embroidery{position:absolute;left:50%;top:50%;transform:translate(-50%,-10%);font-weight:700;letter-spacing:1px}
+
+    footer{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media (max-width:900px){
+      .panel{width:100%}
+      .card{width:100%;max-width:420px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">GlowSafe</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <!-- Product image: replace product.jpg with your image file -->
+      <img id="productImg" class="product-image" src="product.jpg" alt="GlowSafe arm cuff product image" />
+      <div class="hint">Click the product image to view details & customize.</div>
+    </div>
+
+    <aside class="panel">
+      <h2>Quick info</h2>
+      <div class="price">$15 - $20</div>
+      <p class="small">Handmade glow-in-the-dark arm cuff. Choose glow color, diameter, and embroidery text below. Prices depend on options and quantities.</p>
+
+      <div style="margin-top:12px">
+        <div class="option-group">
+          <label for="colorSelect">Glow color</label>
+          <div class="radio-row" id="colorOptions">
+            <button class="chip selected" data-color="green">Green</button>
+            <button class="chip" data-color="pink">Pink</button>
+            <button class="chip" data-color="orange">Orange</button>
+            <button class="chip" data-color="yellow">Yellow</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label>Diameter</label>
+          <div class="radio-row" id="diameterOptions">
+            <button class="chip selected" data-diam="3">3 inches</button>
+            <button class="chip" data-diam="5">5 inches</button>
+            <button class="chip" data-diam="7">7 inches</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label for="embText">Embroidery text</label>
+          <input id="embText" type="text" placeholder="Type text to embroider (max 20 chars)" maxlength="20" />
+        </div>
+
+        <button id="openBtn" class="cta">Customize & Order</button>
+      </div>
+    </aside>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 id="modalTitle" style="margin:0;color:var(--neon)">Customize your GlowSafe cuff</h3>
+        <button id="closeModal" title="Close" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="prod-preview">
+          <div class="preview-arm">
+            <div id="previewCuff" class="cuff glow-green">
+              <div id="previewEmb" class="embroidery">YOUR</div>
+            </div>
+          </div>
+        </div>
+        <div class="prod-details">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="price">$15 - $20</div>
+            <div class="small">Estimated shipping & custom fees may apply.</div>
+          </div>
+
+          <div class="option-group">
+            <label>Glow color</label>
+            <div class="radio-row" id="modalColorOptions">
+              <button class="chip selected" data-color="green">Green</button>
+              <button class="chip" data-color="pink">Pink</button>
+              <button class="chip" data-color="orange">Orange</button>
+              <button class="chip" data-color="yellow">Yellow</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label>Diameter</label>
+            <div class="radio-row" id="modalDiameterOptions">
+              <button class="chip selected" data-diam="3">3 in</button>
+              <button class="chip" data-diam="5">5 in</button>
+              <button class="chip" data-diam="7">7 in</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label for="modalEmb">Embroidery text</label>
+            <input id="modalEmb" type="text" maxlength="20" placeholder="Max 20 characters" />
+            <div class="small" style="margin-top:8px">Preview will update live on the cuff.</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <button id="addCart" class="cta">Add to Cart — $15-$20</button>
+            <div class="small" style="margin-top:8px">Clicking "Add to Cart" will not process payment on this demo page. Integrate with your shop/payment provider to accept orders.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Made with glow & care. To publish: push this file to GitHub and enable Pages.
+  </footer>
+
+  <script>
+    // Utility to toggle selected chips in a container
+    function setupChips(containerId, callback){
+      const container = document.getElementById(containerId);
+      container.addEventListener('click', e => {
+        const btn = e.target.closest('.chip');
+        if(!btn) return;
+        Array.from(container.querySelectorAll('.chip')).forEach(c=>c.classList.remove('selected'));
+        btn.classList.add('selected');
+        if(callback) callback(btn);
+      });
+    }
+
+    // Open modal
+    const openBtn = document.getElementById('openBtn');
+    const backdrop = document.getElementById('modalBackdrop');
+    const closeModal = document.getElementById('closeModal');
+    const productImg = document.getElementById('productImg');
+    productImg.addEventListener('click', ()=> backdrop.style.display='flex');
+    openBtn.addEventListener('click', ()=> backdrop.style.d
